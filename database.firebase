@@ -1,0 +1,32 @@
+// Firebase v9+ modular SDK config for AgriHub Pro
+// 1. Go to https://console.firebase.google.com → New Project "agrihub-pro"
+// 2. Add Web App → Copy config here → Enable Email/Password Auth
+// 3. Install firebase: npm i firebase (or CDN in HTML)
+
+import { initializeApp } from 'firebase/app';
+import { getAuth, connectAuthEmulator } from 'firebase/auth';
+import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore';
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+  authDomain: "agrihub-pro-xxxxx.firebaseapp.com",
+  projectId: "agrihub-pro-xxxxx",
+  storageBucket: "agrihub-pro-xxxxx.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:xxxxxxxxxxxxxxxxxxxxxx"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+export const auth = getAuth(app);
+export const db = getFirestore(app);
+
+// Local emulators (dev only)
+// if (location.hostname === "localhost") {
+//   connectAuthEmulator(auth, "http://localhost:9099");
+//   connectFirestoreEmulator(db, "localhost", 8080);
+// }
+
+export default app;
+

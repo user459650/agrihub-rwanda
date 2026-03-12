@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriHub Pro - Agricultural Management System</title>
+  <meta name="description" content="AgriHub Pro helps farmers manage crops, finance, community, and services online.">
+  <link rel="canonical" href="https://www.agrihub.com/">
+  <meta property="og:title" content="AgriHub Pro">
+  <meta property="og:description" content="Farmer-focused agricultural management platform.">
+  <meta property="og:url" content="https://www.agrihub.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="app-logo.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="app-logo.png">
+  <link rel="icon" type="image/png" href="app-logo.png">
+  <link rel="apple-touch-icon" href="app-logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="firebaseLoading" class="firebase-loading">
+  <div class="spinner"></div>
+  <p>Initializing secure authentication...</p>
+</div>
+
+<div id="noAuthWarning" class="no-auth-warning hidden">
+  <div class="warning-card">
+    <h3>Please sign in</h3>
+    <p>You need to be signed in to access AgriHub Pro dashboard.</p>
+    <div class="warning-actions">
+      <a href="login.html" class="login-btn">Login</a>
+      <a href="register.html" class="register-btn">Create Account</a>
+    </div>
+  </div>
+</div>
+
+  <header id="mainHeader">
+    <button id="menuToggle" class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainNav">&#9776;</button>
+    <button id="logoutBtn" class="logout-btn hidden" type="button" onclick="logoutUser()">Logout</button>
+    <img src="app-logo.png" alt="AgriHub Pro logo" class="top-logo" loading="eager" decoding="async">
+    <h1>AgriHub Pro</h1>
+    <p>Agricultural Management System</p>
+    <p id="authUserPill" class="auth-user-pill hidden"></p>
+    <p id="networkStatus" class="network-status">Checking network...</p>
+  </header>
+
+  <div id="appContainer" class="container">
+    <nav id="mainNav" class="nav" aria-hidden="true">
+      <button onclick="showSection('home')">Home</button>
+      <button onclick="showSection('dashboard')">Dashboard</button>
+      <button onclick="showSection('notifications')">Notifications <span id="navUnreadCount" class="menu-badge">0</span></button>
+      <button onclick="showSection('crops')">Crop Management</button>
+      <button onclick="showSection('weather')">Weather Info</button>
+      <button onclick="showSection('advisory')">Advisory Services</button>
+      <button onclick="showSection('smartNkunganire')">Smart Nkunganire</button>
+      <button onclick="showSection('market')">Market Prices</button>
+      <button onclick="showSection('marketplace')">Markets</button>
+      <button onclick="showSection('reports')">Reports</button>
+      <button onclick="showSection('accounts')">Accounts</button>
+      <button onclick="showSection('community')">Community</button>
+      <button onclick="showSection('banks')">Banks</button>
+      <button onclick="showSection('mtn')">MTN</button>
+      <button onclick="showSection('dns')">DNS Server</button>
+      <button onclick="showSection('assistant')">AI Assistant</button>
+      <button onclick="showSection('about')">About Us</button>
+      <button type="button" onclick="window.location.href='https://www.rra.gov.rw/'">RRA</button>
+      <button onclick="showSection('settings')">Settings</button>
+      <button onclick="showSection('feedback')">Feedback</button>
+      <button onclick="showSection('certificates')">Certificates</button>
+    </nav>
+
+    <section id="home" class="section active">
+      <h2>Home</h2>
+      <div class="card card-gap">
+        <h3>Welcome</h3>
+        <p>Use the menu to navigate through dashboard, crops, weather, advisory, market, reports, accounts, and settings.</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>Rwanda Banking Link</h3>
+          <p class="metric" id="homeBankIntegrationStatus">Not Connected</p>
+          <p class="small-note">Connect your approved Rwanda bank gateway in the Banks section.</p>
+        </div>
+        <div class="card">
+          <h3>Rwanda Banks Loaded</h3>
+          <p class="metric" id="homeRwandaBankCount">0</p>
+          <p class="small-note">Official bank directory available in app.</p>
+        </div>
+        <div class="card">
+          <h3>Connected Bank Balance</h3>
+          <p class="metric" id="homeConnectedBankTotal">BDT 0</p>
+          <p class="small-note">Live total from connected account records.</p>
+        </div>
+      </div>
+      <div class="card card-gap">
+        <img
+          class="home-image"
+          src="https://images.unsplash.com/photo-1599460816135-1abbcc95b02f?auto=format&fit=crop&w=1400&q=80"
+          alt="Farmer walking through lush green crops"
+          loading="lazy"
+        >
+      </div>
+    </section>
+
+    <section id="dashboard" class="section dashboard-3d">
+      <h2>Operations Dashboard</h2>
+      <div class="grid dashboard-metrics">
+        <div class="card dashboard-screen">
+          <h3>Registered Crops</h3>
+          <p class="metric" id="dashCropCount">0</p>
+          <p class="small-note">Total crops currently tracked.</p>
+        </div>
+        <div class="card dashboard-screen">
+          <h3>Total Farm Area</h3>
+          <p class="metric" id="dashTotalArea">0 Acres</p>
+          <p class="small-note">Calculated from crop entries.</p>
+        </div>
+        <div class="card dashboard-screen">
+          <h3>Net Position</h3>
+          <p class="metric" id="dashNetPosition">BDT 0</p>
+          <p class="small-note">Accounts balance plus connected bank funds.</p>
+        </div>
+        <div class="card dashboard-screen">
+          <h3>Unread Alerts</h3>
+          <p class="metric" id="dashUnreadAlerts">0</p>
+          <p class="small-note">Actionable notifications pending review.</p>
+        </div>
+      </div>
+
+      <div class="stack-grid">
+        <div class="card dashboard-screen">
+          <h3>Recent Financial Activity</h3>
+          <table id="dashboardFinanceTable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Category</th>
+                <th>Amount (BDT)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="4">No recent transactions yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card dashboard-screen">
+          <h3>Priority Alerts</h3>
+          <ul id="dashboardAlertsList" class="indented-list">
+            <li>No active alerts.</li>
+          </ul>
+          <button type="button" onclick="showSection('notifications')">Open Notifications</button>
+        </div>
+      </div>
+
+      <div class="stack-grid">
+        <div class="card dashboard-screen">
+          <h3>Farm Tasks</h3>
+          <ul class="indented-list">
+            <li>Inspect irrigation lines this afternoon.</li>
+            <li>Confirm fertilizer stock for next 7 days.</li>
+            <li>Review weekly market price movement.</li>
+            <li>Close pending bank authorization requests.</li>
+          </ul>
+        </div>
+        <div class="card dashboard-screen">
+          <h3>Quick Actions</h3>
+          <div class="quick-actions">
+            <button type="button" onclick="showSection('crops')">Add Crop</button>
+            <button type="button" onclick="showSection('accounts')">Add Transaction</button>
+            <button type="button" onclick="showSection('banks')">Connect Bank</button>
+            <button type="button" onclick="showSection('mtn')">Run MTN Service</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="notifications" class="section">
+      <h2>Notifications</h2>
+      <div class="card card-gap">
+        <h3>Live Internet Agriculture News</h3>
+        <p class="bank-note">Online news is fetched from global internet sources and auto-updated every 2 minutes.</p>
+        <p id="liveAgriStatus" class="assistant-status">Loading live agriculture internet news...</p>
+        <div class="notification-actions">
+          <select id="liveNewsSource" onchange="fetchLiveAgricultureInfo(true)">
+            <option value="google" selected>Google News (Agriculture)</option>
+            <option value="global">Global Multi-Source (Wide)</option>
+            <option value="fao">FAO News</option>
+            <option value="usda">USDA Newsroom</option>
+          </select>
+          <select id="liveNewsTopic" onchange="fetchLiveAgricultureInfo(true)">
+            <option value="agriculture farming" selected>All Agriculture</option>
+            <option value="crop production">Crops</option>
+            <option value="livestock dairy">Livestock</option>
+            <option value="farm market prices">Markets</option>
+            <option value="weather climate agriculture">Weather and Climate</option>
+          </select>
+          <button type="button" onclick="fetchLiveAgricultureInfo(true)">Refresh Internet News</button>
+        </div>
+        <ul id="liveAgriList" class="notification-list">
+          <li class="notification-item">No live agriculture updates loaded yet.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="notification-actions">
+          <button type="button" onclick="markAllNotificationsRead()">Mark all as read</button>
+          <button type="button" onclick="renderNotifications()">Refresh</button>
+        </div>
+        <ul id="notificationList" class="notification-list">
+          <li class="notification-item">No notifications yet.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="crops" class="section">
+      <h2>Crop Management</h2>
+      <div class="success" id="cropSuccess">Crop added successfully.</div>
+
+      <div class="stack-grid">
+        <div>
+          <h3>Add New Crop</h3>
+          <form onsubmit="addCrop(event)">
+            <div class="form-group">
+              <label for="cropName">Crop Name</label>
+              <input type="text" id="cropName" required>
+            </div>
+            <div class="form-group">
+              <label for="cropVariety">Variety</label>
+              <input type="text" id="cropVariety" required>
+            </div>
+            <div class="form-group">
+              <label for="cropArea">Land Area (Acres)</label>
+              <input type="number" id="cropArea" step="0.1" required>
+            </div>
+            <div class="form-group">
+              <label for="cropDate">Planting Date</label>
+              <input type="date" id="cropDate" required>
+            </div>
+            <button type="submit">Add Crop</button>
+          </form>
+        </div>
+
+        <div>
+          <h3>Registered Crops</h3>
+          <table id="cropTable">
+            <thead>
+              <tr>
+                <th>Crop</th>
+                <th>Variety</th>
+                <th>Area (Acres)</th>
+                <th>Date Planted</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="weather" class="section">
+      <h2>Weather Information</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Temperature</h3>
+          <p class="sub-metric" id="weatherTempValue">-- C</p>
+          <p id="weatherCondition">Loading internet weather...</p>
+        </div>
+        <div class="card">
+          <h3>Rainfall</h3>
+          <p class="sub-metric" id="weatherRainValue">-- mm</p>
+          <p id="weatherRainNote">Current precipitation</p>
+        </div>
+        <div class="card">
+          <h3>Humidity</h3>
+          <p class="sub-metric" id="weatherHumidityValue">--%</p>
+          <p id="weatherHumidityNote">Relative humidity</p>
+        </div>
+        <div class="card">
+          <h3>Wind Speed</h3>
+          <p class="sub-metric" id="weatherWindValue">-- km/h</p>
+          <p id="weatherWindNote">10m wind speed</p>
+        </div>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Search Place Weather (Rwanda)</h3>
+        <p class="bank-note">Search any Rwanda place (city or district) to get live temperature and conditions.</p>
+        <form onsubmit="searchWeatherPlace(event)">
+          <div class="form-group">
+            <label for="weatherPlaceQuery">Place</label>
+            <input
+              type="text"
+              id="weatherPlaceQuery"
+              list="weatherPlaceSuggestions"
+              placeholder="e.g., Kigali, Musanze, Huye"
+              required
+            >
+            <datalist id="weatherPlaceSuggestions"></datalist>
+          </div>
+          <button type="submit">Search Weather</button>
+        </form>
+        <p id="weatherPlaceStatus" class="assistant-status">Enter a Rwanda place and search to load live weather.</p>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Live Weather Station Updates</h3>
+        <p id="rwandaWeatherStatus" class="assistant-status">Connecting to live weather internet sources...</p>
+        <div class="notification-actions">
+          <button type="button" onclick="fetchRwandaWeatherData(true)">Refresh Live Weather</button>
+        </div>
+        <ul id="rwandaWeatherNewsList" class="notification-list">
+          <li class="notification-item">No live weather station updates loaded yet.</li>
+        </ul>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Soil Temperature Thermometer</h3>
+        <p class="bank-note">Enter your probe reading for exact soil temperature tracking.</p>
+        <div class="soil-thermo-layout">
+          <div class="soil-thermometer">
+            <div class="soil-thermometer-track">
+              <div id="soilThermoFill" class="soil-thermometer-fill"></div>
+            </div>
+            <div class="soil-thermometer-bulb"></div>
+          </div>
+          <div class="soil-thermo-controls">
+            <p class="metric"><span id="soilTempValue">24.0</span>C</p>
+            <div class="form-group">
+              <label for="soilTempInput">Exact Soil Temperature (C)</label>
+              <input type="number" id="soilTempInput" min="-10" max="80" step="0.1" value="24.0" oninput="updateSoilThermometerFromInput()">
+            </div>
+            <div class="form-group">
+              <label for="soilTempSlider">Quick Adjust</label>
+              <input type="range" id="soilTempSlider" min="-10" max="80" step="0.1" value="24.0" oninput="updateSoilThermometerFromSlider()">
+            </div>
+            <p id="soilTempStatus" class="assistant-status">Ready for field thermometer reading.</p>
+            <div class="quick-actions">
+              <button type="button" onclick="saveSoilTemperatureReading()">Save Reading</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="advisory" class="section">
+      <h2>Agricultural Advisory Services</h2>
+      <div class="card card-gap">
+        <h3>Current Priority Advisories</h3>
+        <ul class="indented-list">
+          <li><strong>Rice Blast Warning:</strong> Inspect leaf lesions every 48 hours and isolate affected blocks early.</li>
+          <li><strong>Fall Armyworm Watch:</strong> Check maize whorls twice weekly and record incidence by plot.</li>
+          <li><strong>Rainfall Risk:</strong> Strengthen field drainage before heavy-rain days to reduce root stress.</li>
+          <li><strong>Market Timing Alert:</strong> Stagger sales and compare buyers before bulk delivery.</li>
+        </ul>
+      </div>
+
+      <div class="stack-grid">
+        <div class="card">
+          <h3>Best Practices</h3>
+          <ul class="indented-list">
+            <li>Maintain proper irrigation schedule by growth stage.</li>
+            <li>Use certified seeds from approved sources.</li>
+            <li>Apply fertilizer based on soil testing results.</li>
+            <li>Implement Integrated Pest Management (IPM).</li>
+            <li>Keep field records: date, input, weather, and observed symptoms.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Seasonal Action Plan</h3>
+          <ul class="indented-list">
+            <li><strong>Pre-Planting:</strong> land prep, seed selection, soil amendment plan.</li>
+            <li><strong>Vegetative Stage:</strong> weed control, nutrient top-dressing, scouting.</li>
+            <li><strong>Flowering/Fruiting:</strong> moisture stability, pest threshold checks.</li>
+            <li><strong>Harvest:</strong> maturity checks, labor planning, sorting strategy.</li>
+            <li><strong>Post-Harvest:</strong> drying, storage hygiene, market scheduling.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="stack-grid">
+        <div class="card">
+          <h3>Nutrient and Water Guidance</h3>
+          <ul class="indented-list">
+            <li>Split nitrogen applications to reduce nutrient loss.</li>
+            <li>Combine NPK with micronutrient correction where deficiency signs appear.</li>
+            <li>Irrigate early morning/evening to reduce evaporation losses.</li>
+            <li>Use mulch and contour management to conserve soil moisture.</li>
+            <li>After heavy rain, reassess fertilizer and disease risk immediately.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Disease and Pest Response Matrix</h3>
+          <ul class="indented-list">
+            <li><strong>Pests:</strong> scout, quantify incidence, then treat only above threshold.</li>
+            <li><strong>Fungal disease:</strong> improve airflow, remove infected tissue, apply approved control.</li>
+            <li><strong>Nutrient stress:</strong> verify via soil/leaf symptoms before corrective feeding.</li>
+            <li><strong>Livestock illness:</strong> isolate sick animals and contact vet support quickly.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Emergency Response</h3>
+        <ul class="indented-list">
+          <li><strong>High urgency:</strong> act today, notify extension support, and document evidence.</li>
+          <li><strong>Medium urgency:</strong> execute control plan within 24 to 48 hours.</li>
+          <li><strong>Low urgency:</strong> monitor trend and apply planned preventive actions this week.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="smartNkunganire" class="section">
+      <h2>Smart Nkunganire</h2>
+      <div class="success" id="nkunganireSuccess">Smart Nkunganire advice generated.</div>
+      <div class="success" id="nkunganireLoanSuccess">Smart Nkunganire loan request submitted.</div>
+      <div class="card card-gap">
+        <h3>Government Program Connection</h3>
+        <p class="bank-note">Connect Smart Nkunganire to an approved government advisory program API.</p>
+        <div class="form-group">
+          <label for="nkGovApiBaseUrl">Program API Base URL</label>
+          <input type="url" id="nkGovApiBaseUrl" placeholder="https://smartnkunganire.rw">
+        </div>
+        <div class="form-group">
+          <label for="nkGovApiToken">Program API Token / Key</label>
+          <input type="password" id="nkGovApiToken" placeholder="Paste secure token">
+        </div>
+        <div class="form-group">
+          <label for="nkGovApiClientId">Client ID (optional)</label>
+          <input type="text" id="nkGovApiClientId" placeholder="e.g., agrihub-nk-client">
+        </div>
+        <div class="form-group">
+          <label for="nkGovSubscriptionKey">Subscription Key (optional)</label>
+          <input type="password" id="nkGovSubscriptionKey" placeholder="Gateway subscription key">
+        </div>
+        <div class="form-group">
+          <label for="nkGovTargetEnvironment">Target Environment</label>
+          <input type="text" id="nkGovTargetEnvironment" placeholder="Rwanda-production">
+        </div>
+        <div class="quick-actions">
+          <button type="button" onclick="saveNkunganireServiceConfig()">Save Program Connection</button>
+          <button type="button" onclick="verifyNkunganireServiceConnection()">Test Program Connection</button>
+          <button type="button" onclick="syncNkunganirePrograms(true)">Sync Programs</button>
+        </div>
+        <p id="nkGovStatus" class="assistant-status">Government program API not configured. Local advisory mode is active.</p>
+      </div>
+      <div class="stack-grid">
+        <div class="card">
+          <h3>Ask for Smart Support</h3>
+          <form onsubmit="submitSmartNkunganire(event)">
+            <div class="form-group">
+              <label for="nkGovProgram">Program</label>
+              <select id="nkGovProgram" required>
+                <option value="sns-extension">Smart Nkunganire Extension Advisory</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="nkunganireCrop">Crop or Livestock</label>
+              <input type="text" id="nkunganireCrop" placeholder="e.g., maize, rice, dairy cattle" required>
+            </div>
+            <div class="form-group">
+              <label for="nkunganireUrgency">Urgency</label>
+              <select id="nkunganireUrgency" required>
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="nkunganireIssue">What issue are you facing?</label>
+              <textarea id="nkunganireIssue" rows="4" placeholder="Describe symptoms, weather, pests, soil, or market problem..." required></textarea>
+            </div>
+            <button type="submit">Get Smart Nkunganire Advice</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Support Channels</h3>
+          <ul class="indented-list">
+            <li>Quick agronomy guidance based on your issue details</li>
+            <li>Prioritized action steps for immediate farm response</li>
+            <li>Risk watchouts and escalation recommendations</li>
+            <li>Follow-up through Community and Notifications</li>
+            <li>Field scouting schedule with treatment timing</li>
+            <li>Soil-health improvement and nutrient balancing activities</li>
+            <li>Water management and weather-risk response planning</li>
+            <li>Livestock feed, hygiene, and vaccination support activities</li>
+            <li>Post-harvest handling and storage-loss reduction activities</li>
+            <li>Market timing, buyer matching, and price-risk actions</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Smart Activities Library</h3>
+        <div class="nkunganire-activity-grid">
+          <div class="nkunganire-activity">
+            <img src="https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&w=1200&q=80" alt="Farm field scouting activity with crop inspection" loading="lazy">
+            <p><strong>Field Scouting:</strong> inspect crop stress points, pest incidence, and leaf color changes.</p>
+          </div>
+          <div class="nkunganire-activity">
+            <img src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1200&q=80" alt="Soil health management with farm input planning" loading="lazy">
+            <p><strong>Soil and Fertility:</strong> test soil, calibrate fertilizer, and improve organic matter.</p>
+          </div>
+          <div class="nkunganire-activity">
+            <img src="https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1200&q=80" alt="Livestock feeding and farm hygiene activity" loading="lazy">
+            <p><strong>Livestock Care:</strong> balance feed, check clean water, monitor animal health signs.</p>
+          </div>
+          <div class="nkunganire-activity">
+            <img src="https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=1200&q=80" alt="Post harvest storage and market preparation activity" loading="lazy">
+            <p><strong>Post-Harvest and Market:</strong> dry correctly, store safely, and schedule sales strategically.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Smart Recommendation</h3>
+        <div id="nkunganireOutput" class="nkunganire-output">
+          Submit your issue to get targeted guidance.
+        </div>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Smart Nkunganire Loan Request</h3>
+        <p class="bank-note">Request farming loan support directly from Smart Nkunganire and send it to partner banks for review.</p>
+        <form onsubmit="submitSmartNkunganireLoanRequest(event)">
+          <div class="form-group">
+            <label for="nkLoanAmount">Loan Amount (BDT)</label>
+            <input type="number" id="nkLoanAmount" min="1000" step="100" required>
+          </div>
+          <div class="form-group">
+            <label for="nkLoanPurpose">Loan Purpose</label>
+            <select id="nkLoanPurpose" required>
+              <option>Seeds and Fertilizer</option>
+              <option>Animal Feed and Veterinary Care</option>
+              <option>Irrigation and Water Systems</option>
+              <option>Farm Equipment</option>
+              <option>Post-Harvest Storage</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="nkLoanTerm">Repayment Term</label>
+            <select id="nkLoanTerm" required>
+              <option>3 months</option>
+              <option>6 months</option>
+              <option>12 months</option>
+              <option>18 months</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="nkLoanPhone">Contact Phone</label>
+            <input type="tel" id="nkLoanPhone" placeholder="e.g., +2507XXXXXXXX" required>
+          </div>
+          <button type="submit">Submit Smart Loan Request</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="market" class="section">
+      <h2>Market Prices</h2>
+      <div class="card card-gap">
+        <h3>Rwanda District Market Prices</h3>
+        <p id="marketPriceStatus" class="assistant-status">Loading Rwanda market prices...</p>
+        <div class="notification-actions">
+          <select id="marketPriceDistrictFilter" onchange="renderRwandaMarketPrices()"></select>
+          <select id="marketPriceCommodityFilter" onchange="renderRwandaMarketPrices()"></select>
+          <button type="button" onclick="refreshRwandaMarketPrices(true)">Refresh Prices</button>
+        </div>
+        <table id="marketPricesTable">
+          <thead>
+            <tr>
+              <th>District</th>
+              <th>Commodity</th>
+              <th>Unit</th>
+              <th>Price (RWF)</th>
+              <th>Trend</th>
+              <th>Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="6">Loading market prices...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="marketplace" class="section">
+      <h2>Markets</h2>
+      <div class="success" id="marketCartSuccess">Product added to cart.</div>
+      <div class="success" id="marketOrderSuccess">Order placed successfully.</div>
+      <div class="success" id="marketBuyNowSuccess">Product purchased successfully.</div>
+      <div class="success" id="marketBookingSuccess">Rwanda market order submitted successfully.</div>
+
+      <div class="card">
+        <h3>Buy Agricultural Products</h3>
+        <p class="bank-note">Shop seeds, animal feeds, fertilizers, and other farming inputs from trusted suppliers.</p>
+      </div>
+      <div class="card card-gap">
+        <h3>Online Market Hubs</h3>
+        <p class="bank-note">Compare prices and order from multiple online agricultural markets.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Market</th>
+              <th>Specialty</th>
+              <th>Coverage</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>AgriHub Direct Market</td>
+              <td>Seeds and Fertilizers</td>
+              <td>Nationwide</td>
+            </tr>
+            <tr>
+              <td>FarmLink Online</td>
+              <td>Animal Feed and Vet Inputs</td>
+              <td>Regional</td>
+            </tr>
+            <tr>
+              <td>GreenGrow eMarket</td>
+              <td>Organic Inputs and Compost</td>
+              <td>Nationwide</td>
+            </tr>
+            <tr>
+              <td>Livestock Feed Mart</td>
+              <td>Poultry, Dairy, and Beef Feed</td>
+              <td>Regional</td>
+            </tr>
+            <tr>
+              <td>SoilCare Fertilizer Shop</td>
+              <td>Urea, NPK, DAP, Potash</td>
+              <td>Nationwide</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="stack-grid">
+        <div class="card">
+          <h3>Rwanda Market Network</h3>
+          <p class="bank-note">All Rwanda districts are enabled as connected market hubs for online booking and buying.</p>
+          <p class="metric"><span id="rwandaConnectedMarketCount">0</span> Connected Market Hubs</p>
+          <table id="rwandaMarketTable">
+            <thead>
+              <tr>
+                <th>District</th>
+                <th>Market Hub</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="3">Loading Rwanda market connections...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Online Booking / Buying</h3>
+          <form onsubmit="submitRwandaMarketOrder(event)">
+            <div class="form-group">
+              <label for="rwandaMarketSelect">Select Rwanda Market</label>
+              <select id="rwandaMarketSelect" required></select>
+            </div>
+            <div class="form-group">
+              <label for="rwandaOrderMode">Order Type</label>
+              <select id="rwandaOrderMode" required>
+                <option value="buy">Buy Online</option>
+                <option value="booking">Book for Pickup</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="rwandaOrderProduct">Product Name</label>
+              <input type="text" id="rwandaOrderProduct" placeholder="e.g., NPK Fertilizer, Dairy Feed, Maize Seed" required>
+            </div>
+            <div class="form-group">
+              <label for="rwandaOrderQuantity">Quantity</label>
+              <input type="number" id="rwandaOrderQuantity" min="1" step="1" required>
+            </div>
+            <div class="form-group">
+              <label for="rwandaOrderDate">Delivery/Pickup Date</label>
+              <input type="date" id="rwandaOrderDate" required>
+            </div>
+            <div class="form-group">
+              <label for="rwandaOrderPhone">Buyer Phone</label>
+              <input type="tel" id="rwandaOrderPhone" placeholder="e.g., +2507XXXXXXXX" required>
+            </div>
+            <div class="form-group">
+              <label for="rwandaOrderAddress">Delivery Address / Pickup Note</label>
+              <textarea id="rwandaOrderAddress" rows="3" placeholder="Sector, cell, village, or pickup instructions..." required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="rwandaOrderPaymentMethod">Payment Method</label>
+              <select id="rwandaOrderPaymentMethod" required></select>
+            </div>
+            <button type="submit">Submit Rwanda Market Order</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Real Payment Methods</h3>
+        <p class="bank-note">Use mobile money, cards, banks, and digital wallets for secure online payments.</p>
+        <p class="metric"><span id="paymentMethodCount">0</span> Payment Methods Available</p>
+        <table id="paymentMethodsTable">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Type</th>
+              <th>Region</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="4">Loading payment methods...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Rwanda Online Orders</h3>
+        <table id="rwandaOrderTable">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Market</th>
+              <th>Type</th>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="6">No Rwanda market orders yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="marketplace-products card-gap">
+        <div class="card marketplace-card wide">
+          <img class="marketplace-image" src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=1400&q=80" alt="Large sacks of maize seed in an online market store" loading="lazy">
+          <div class="marketplace-card-content">
+          <h3>Hybrid Maize Seed (10kg)</h3>
+          <p class="product-category">Category: Seeds</p>
+          <p class="product-price">BDT 850</p>
+          <div class="quick-actions">
+            <button type="button" onclick="addMarketplaceItem('Hybrid Maize Seed (10kg)', 850, 'Seeds')">Add to Cart</button>
+            <button type="button" onclick="buyMarketplaceNow('Hybrid Maize Seed (10kg)', 850, 'Seeds')">Buy Now</button>
+          </div>
+          </div>
+        </div>
+        <div class="card marketplace-card wide">
+          <img class="marketplace-image" src="https://images.unsplash.com/photo-1592982537447-6f2a6a0f4bc6?auto=format&fit=crop&w=1400&q=80" alt="Wide rice seed storage and display for market buyers" loading="lazy">
+          <div class="marketplace-card-content">
+          <h3>Rice Seed - High Yield (25kg)</h3>
+          <p class="product-category">Category: Seeds</p>
+          <p class="product-price">BDT 1,450</p>
+          <div class="quick-actions">
+            <button type="button" onclick="addMarketplaceItem('Rice Seed - High Yield (25kg)', 1450, 'Seeds')">Add to Cart</button>
+            <button type="button" onclick="buyMarketplaceNow('Rice Seed - High Yield (25kg)', 1450, 'Seeds')">Buy Now</button>
+          </div>
+          </div>
+        </div>
+        <div class="card marketplace-card wide">
+          <img class="marketplace-image" src="https://images.unsplash.com/photo-1560493676-04071c5f467b?auto=format&fit=crop&w=1400&q=80" alt="Animal feed bags arranged for online farm supply orders" loading="lazy">
+          <div class="marketplace-card-content">
+          <h3>Layer Mash Feed (50kg)</h3>
+          <p class="product-category">Category: Animal Feed</p>
+          <p class="product-price">BDT 2,100</p>
+          <div class="quick-actions">
+            <button type="button" onclick="addMarketplaceItem('Layer Mash Feed (50kg)', 2100, 'Animal Feed')">Add to Cart</button>
+            <button type="button" onclick="buyMarketplaceNow('Layer Mash Feed (50kg)', 2100, 'Animal Feed')">Buy Now</button>
+          </div>
+          </div>
+        </div>
+        <div class="card marketplace-card wide">
+          <img class="marketplace-image" src="https://images.unsplash.com/photo-1574943320219-553eb213f72d?auto=format&fit=crop&w=1400&q=80" alt="Dairy cattle feed products in a farm market shelf" loading="lazy">
+          <div class="marketplace-card-content">
+          <h3>Dairy Cattle Concentrate (40kg)</h3>
+          <p class="product-category">Category: Animal Feed</p>
+          <p class="product-price">BDT 2,450</p>
+          <div class="quick-actions">
+            <button type="button" onclick="addMarketplaceItem('Dairy Cattle Concentrate (40kg)', 2450, 'Animal Feed')">Add to Cart</button>
+            <button type="button" onclick="buyMarketplaceNow('Dairy Cattle Concentrate (40kg)', 2450, 'Animal Feed')">Buy Now</button>
+          </div>
+          </div>
+        </div>
+        <div class="card marketplace-card wide">
+          <img class="marketplace-image" src="https://images.unsplash.com/photo-1605000797499-95a51c5269ae?auto=format&fit=crop&w=1400&q=80" alt="Urea fertilizer sacks available in online farming marketplace" loading="lazy">
+          <div class="marketplace-card-content">
+          <h3>Urea Fertilizer (50kg)</h3>
+          <p class="product-category">Category: Fertilizer</p>
+          <p class="product-price">BDT 1,320</p>
+          <div class="quick-actions">
+            <button type="button" onclick="addMarketplaceItem('Urea Fertilizer (50kg)', 1320, 'Fertilizer')">Add to Cart</button>
+            <button type="button" onclick="buyMarketplaceNow('Urea Fertilizer (50kg)', 1320, 'Fertilizer')">Buy Now</button>
+          </div>
+          </div>
+        </div>
+        <div class="card marketplace-card wide">
+          <img class="marketplace-image" src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1400&q=80" alt="NPK fertilizer in a large supply warehouse for farmers" loading="lazy">
+          <div class="marketplace-card-content">
+          <h3>NPK Fertilizer (50kg)</h3>
+          <p class="product-category">Category: Fertilizer</p>
+          <p class="product-price">BDT 1,980</p>
+          <div class="quick-actions">
+            <button type="button" onclick="addMarketplaceItem('NPK Fertilizer (50kg)', 1980, 'Fertilizer')">Add to Cart</button>
+            <button type="button" onclick="buyMarketplaceNow('NPK Fertilizer (50kg)', 1980, 'Fertilizer')">Buy Now</button>
+          </div>
+          </div>
+        </div>
+        <div class="card marketplace-card wide">
+          <img class="marketplace-image" src="https://images.unsplash.com/photo-1615811361523-6bd03d7748e7?auto=format&fit=crop&w=1400&q=80" alt="Agricultural hand sprayer tools displayed for online purchase" loading="lazy">
+          <div class="marketplace-card-content">
+          <h3>Hand Sprayer (16L)</h3>
+          <p class="product-category">Category: Agricultural Tools</p>
+          <p class="product-price">BDT 1,150</p>
+          <div class="quick-actions">
+            <button type="button" onclick="addMarketplaceItem('Hand Sprayer (16L)', 1150, 'Agricultural Tools')">Add to Cart</button>
+            <button type="button" onclick="buyMarketplaceNow('Hand Sprayer (16L)', 1150, 'Agricultural Tools')">Buy Now</button>
+          </div>
+          </div>
+        </div>
+        <div class="card marketplace-card wide">
+          <img class="marketplace-image" src="https://images.unsplash.com/photo-1635863138275-d9864b8a74ad?auto=format&fit=crop&w=1400&q=80" alt="Bio pesticide products in a modern online agriculture market" loading="lazy">
+          <div class="marketplace-card-content">
+          <h3>Bio Pesticide Kit</h3>
+          <p class="product-category">Category: Crop Protection</p>
+          <p class="product-price">BDT 760</p>
+          <div class="quick-actions">
+            <button type="button" onclick="addMarketplaceItem('Bio Pesticide Kit', 760, 'Crop Protection')">Add to Cart</button>
+            <button type="button" onclick="buyMarketplaceNow('Bio Pesticide Kit', 760, 'Crop Protection')">Buy Now</button>
+          </div>
+          </div>
+        </div>
+        <div class="card marketplace-card wide">
+          <img class="marketplace-image" src="https://images.unsplash.com/photo-1625246334629-9dd5cb6b2f9a?auto=format&fit=crop&w=1400&q=80" alt="Vegetable seed packets arranged in a wide market display" loading="lazy">
+          <div class="marketplace-card-content">
+          <h3>Vegetable Seed Pack (Mixed)</h3>
+          <p class="product-category">Category: Seeds</p>
+          <p class="product-price">BDT 590</p>
+          <div class="quick-actions">
+            <button type="button" onclick="addMarketplaceItem('Vegetable Seed Pack (Mixed)', 590, 'Seeds')">Add to Cart</button>
+            <button type="button" onclick="buyMarketplaceNow('Vegetable Seed Pack (Mixed)', 590, 'Seeds')">Buy Now</button>
+          </div>
+          </div>
+        </div>
+        <div class="card marketplace-card wide">
+          <img class="marketplace-image" src="https://images.unsplash.com/photo-1566385101042-1a0aa0c1268c?auto=format&fit=crop&w=1400&q=80" alt="Drip irrigation kits in a broad online supply market" loading="lazy">
+          <div class="marketplace-card-content">
+          <h3>Drip Irrigation Kit (1 Acre)</h3>
+          <p class="product-category">Category: Irrigation</p>
+          <p class="product-price">BDT 8,900</p>
+          <div class="quick-actions">
+            <button type="button" onclick="addMarketplaceItem('Drip Irrigation Kit (1 Acre)', 8900, 'Irrigation')">Add to Cart</button>
+            <button type="button" onclick="buyMarketplaceNow('Drip Irrigation Kit (1 Acre)', 8900, 'Irrigation')">Buy Now</button>
+          </div>
+          </div>
+        </div>
+        <div class="card marketplace-card wide">
+          <img class="marketplace-image" src="https://images.unsplash.com/photo-1595351298020-038700609878?auto=format&fit=crop&w=1400&q=80" alt="Power tiller spare parts in an agri e-commerce market" loading="lazy">
+          <div class="marketplace-card-content">
+          <h3>Mini Power Tiller Spare Kit</h3>
+          <p class="product-category">Category: Machinery Parts</p>
+          <p class="product-price">BDT 4,750</p>
+          <div class="quick-actions">
+            <button type="button" onclick="addMarketplaceItem('Mini Power Tiller Spare Kit', 4750, 'Machinery Parts')">Add to Cart</button>
+            <button type="button" onclick="buyMarketplaceNow('Mini Power Tiller Spare Kit', 4750, 'Machinery Parts')">Buy Now</button>
+          </div>
+          </div>
+        </div>
+        <div class="card marketplace-card wide">
+          <img class="marketplace-image" src="https://images.unsplash.com/photo-1457530378978-8bac673b8062?auto=format&fit=crop&w=1400&q=80" alt="Organic compost bags in a large online farmers market" loading="lazy">
+          <div class="marketplace-card-content">
+          <h3>Organic Compost (40kg)</h3>
+          <p class="product-category">Category: Soil Health</p>
+          <p class="product-price">BDT 1,100</p>
+          <div class="quick-actions">
+            <button type="button" onclick="addMarketplaceItem('Organic Compost (40kg)', 1100, 'Soil Health')">Add to Cart</button>
+            <button type="button" onclick="buyMarketplaceNow('Organic Compost (40kg)', 1100, 'Soil Health')">Buy Now</button>
+          </div>
+          </div>
+        </div>
+        <div class="card marketplace-card wide">
+          <img class="marketplace-image" src="https://images.unsplash.com/photo-1589923158776-cb4485d99fd6?auto=format&fit=crop&w=1400&q=80" alt="Poultry starter feed bags in online animal food market" loading="lazy">
+          <div class="marketplace-card-content">
+          <h3>Poultry Starter Feed (50kg)</h3>
+          <p class="product-category">Category: Animal Feed</p>
+          <p class="product-price">BDT 2,280</p>
+          <div class="quick-actions">
+            <button type="button" onclick="addMarketplaceItem('Poultry Starter Feed (50kg)', 2280, 'Animal Feed')">Add to Cart</button>
+            <button type="button" onclick="buyMarketplaceNow('Poultry Starter Feed (50kg)', 2280, 'Animal Feed')">Buy Now</button>
+          </div>
+          </div>
+        </div>
+        <div class="card marketplace-card wide">
+          <img class="marketplace-image" src="https://images.unsplash.com/photo-1561715276-a2d087060f1d?auto=format&fit=crop&w=1400&q=80" alt="Goat feed pellets sold in an online livestock market" loading="lazy">
+          <div class="marketplace-card-content">
+          <h3>Goat Feed Pellets (30kg)</h3>
+          <p class="product-category">Category: Animal Feed</p>
+          <p class="product-price">BDT 1,680</p>
+          <div class="quick-actions">
+            <button type="button" onclick="addMarketplaceItem('Goat Feed Pellets (30kg)', 1680, 'Animal Feed')">Add to Cart</button>
+            <button type="button" onclick="buyMarketplaceNow('Goat Feed Pellets (30kg)', 1680, 'Animal Feed')">Buy Now</button>
+          </div>
+          </div>
+        </div>
+        <div class="card marketplace-card wide">
+          <img class="marketplace-image" src="https://images.unsplash.com/photo-1628191013278-84c7d9f8d94f?auto=format&fit=crop&w=1400&q=80" alt="Fish feed sacks displayed in aqua-farm supply market" loading="lazy">
+          <div class="marketplace-card-content">
+          <h3>Fish Feed Floating Pellets (25kg)</h3>
+          <p class="product-category">Category: Animal Feed</p>
+          <p class="product-price">BDT 1,940</p>
+          <div class="quick-actions">
+            <button type="button" onclick="addMarketplaceItem('Fish Feed Floating Pellets (25kg)', 1940, 'Animal Feed')">Add to Cart</button>
+            <button type="button" onclick="buyMarketplaceNow('Fish Feed Floating Pellets (25kg)', 1940, 'Animal Feed')">Buy Now</button>
+          </div>
+          </div>
+        </div>
+        <div class="card marketplace-card wide">
+          <img class="marketplace-image" src="https://images.unsplash.com/photo-1586771107445-d3ca888129ce?auto=format&fit=crop&w=1400&q=80" alt="DAP fertilizer stock in online agriculture warehouse" loading="lazy">
+          <div class="marketplace-card-content">
+          <h3>DAP Fertilizer (50kg)</h3>
+          <p class="product-category">Category: Fertilizer</p>
+          <p class="product-price">BDT 2,260</p>
+          <div class="quick-actions">
+            <button type="button" onclick="addMarketplaceItem('DAP Fertilizer (50kg)', 2260, 'Fertilizer')">Add to Cart</button>
+            <button type="button" onclick="buyMarketplaceNow('DAP Fertilizer (50kg)', 2260, 'Fertilizer')">Buy Now</button>
+          </div>
+          </div>
+        </div>
+        <div class="card marketplace-card wide">
+          <img class="marketplace-image" src="https://images.unsplash.com/photo-1611078489935-0cb964de46d6?auto=format&fit=crop&w=1400&q=80" alt="Potash fertilizer bags in a wide farm input market" loading="lazy">
+          <div class="marketplace-card-content">
+          <h3>Muriate of Potash (50kg)</h3>
+          <p class="product-category">Category: Fertilizer</p>
+          <p class="product-price">BDT 2,140</p>
+          <div class="quick-actions">
+            <button type="button" onclick="addMarketplaceItem('Muriate of Potash (50kg)', 2140, 'Fertilizer')">Add to Cart</button>
+            <button type="button" onclick="buyMarketplaceNow('Muriate of Potash (50kg)', 2140, 'Fertilizer')">Buy Now</button>
+          </div>
+          </div>
+        </div>
+        <div class="card marketplace-card wide">
+          <img class="marketplace-image" src="https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1400&q=80" alt="Micronutrient foliar fertilizer bottles for online order" loading="lazy">
+          <div class="marketplace-card-content">
+          <h3>Micronutrient Foliar Mix (5L)</h3>
+          <p class="product-category">Category: Fertilizer</p>
+          <p class="product-price">BDT 980</p>
+          <div class="quick-actions">
+            <button type="button" onclick="addMarketplaceItem('Micronutrient Foliar Mix (5L)', 980, 'Fertilizer')">Add to Cart</button>
+            <button type="button" onclick="buyMarketplaceNow('Micronutrient Foliar Mix (5L)', 980, 'Fertilizer')">Buy Now</button>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Cart</h3>
+        <div class="form-group">
+          <label for="marketplacePaymentMethod">Checkout Payment Method</label>
+          <select id="marketplacePaymentMethod" required></select>
+        </div>
+        <table id="marketplaceCartTable">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price (BDT)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="3">Cart is empty.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="metric" id="marketplaceCartTotal">BDT 0</p>
+        <div class="quick-actions">
+          <button type="button" onclick="clearMarketplaceCart()">Clear Cart</button>
+          <button type="button" onclick="placeMarketplaceOrder()">Place Order</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="reports" class="section">
+      <h2>Reports and Documentation</h2>
+      <div class="form-group">
+        <label for="reportType">Generate Report</label>
+        <select id="reportType">
+          <option>Monthly Crop Report</option>
+          <option>Fertilizer Usage Report</option>
+          <option>Pesticide Application Report</option>
+          <option>Yield Report</option>
+        </select>
+      </div>
+      <button onclick="generateReport()">Generate Report</button>
+      <div id="reportOutput" class="report-output"></div>
+    </section>
+
+    <section id="accounts" class="section">
+      <h2>Accounts</h2>
+      <div class="success" id="accountSuccess">Transaction recorded successfully.</div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Total Balance</h3>
+          <p class="metric" id="totalBalance">BDT 125,000</p>
+        </div>
+        <div class="card">
+          <h3>Monthly Income</h3>
+          <p class="metric" id="monthlyIncome">BDT 72,000</p>
+        </div>
+        <div class="card">
+          <h3>Monthly Expense</h3>
+          <p class="metric" id="monthlyExpense">BDT 38,000</p>
+        </div>
+        <div class="card">
+          <h3>Outstanding Payables</h3>
+          <p class="metric" id="outstandingPayables">BDT 15,000</p>
+        </div>
+      </div>
+
+      <div class="stack-grid">
+        <div class="card">
+          <h3>Add Transaction</h3>
+          <form onsubmit="addTransaction(event)">
+            <div class="form-group">
+              <label for="txnDate">Date</label>
+              <input type="date" id="txnDate" required>
+            </div>
+            <div class="form-group">
+              <label for="txnType">Type</label>
+              <select id="txnType" required>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="txnCategory">Category</label>
+              <select id="txnCategory" required>
+                <option>Crop Sale</option>
+                <option>Seed Purchase</option>
+                <option>Fertilizer</option>
+                <option>Labor</option>
+                <option>Transport</option>
+                <option>Loan Payment</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="txnAmount">Amount (BDT)</label>
+              <input type="number" id="txnAmount" min="1" required>
+            </div>
+            <div class="form-group">
+              <label for="txnNotes">Notes</label>
+              <textarea id="txnNotes" rows="3" placeholder="Optional details"></textarea>
+            </div>
+            <button type="submit">Save Transaction</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Quick Actions</h3>
+          <div class="quick-actions">
+            <button type="button" onclick="applyQuickAction('inputCost')">Record Input Cost</button>
+            <button type="button" onclick="applyQuickAction('harvestSale')">Record Harvest Sale</button>
+            <button type="button" onclick="applyQuickAction('loanRepayment')">Record Loan Payment</button>
+          </div>
+          <h3 class="inline-top-gap">Payment Reminders</h3>
+          <ul class="indented-list">
+            <li>Fertilizer supplier due in 3 days.</li>
+            <li>Equipment lease payment due on 28th.</li>
+            <li>Labor settlement every Friday.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Recent Transactions</h3>
+        <table id="transactionTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Category</th>
+              <th>Amount (BDT)</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>2026-02-10</td>
+              <td>Income</td>
+              <td>Crop Sale</td>
+              <td>18,500</td>
+              <td>Rice lot delivered to local buyer.</td>
+            </tr>
+            <tr>
+              <td>2026-02-08</td>
+              <td>Expense</td>
+              <td>Fertilizer</td>
+              <td>6,200</td>
+              <td>Urea and potash replenishment.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="community" class="section">
+      <h2>Community</h2>
+      <div class="success" id="communitySuccess">Post published to community.</div>
+      <div class="card">
+        <h3>Create Post</h3>
+        <form onsubmit="submitCommunityPost(event)">
+          <div class="form-group">
+            <label for="communityAuthor">Your Name</label>
+            <input type="text" id="communityAuthor" placeholder="e.g., Jean Farmer" required>
+          </div>
+          <div class="form-group">
+            <label for="communityPostText">What do you want to discuss?</label>
+            <textarea id="communityPostText" rows="4" placeholder="Share your farming question, tip, or update..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="communityFriends">Friends/Usernames to notify (comma separated)</label>
+            <input type="text" id="communityFriends" placeholder="e.g., @alice, @mukasa, @jane">
+          </div>
+          <button type="submit">Post to Community</button>
+        </form>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Community Feed</h3>
+        <div id="communityFeed" class="community-feed">
+          <p>No posts yet. Be the first to start a discussion.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="banks" class="section">
+      <h2>Banks</h2>
+      <div class="success" id="bankConnectSuccess">Bank connection request submitted.</div>
+      <div class="success" id="bankLoanSuccess">Bank loan application submitted.</div>
+      <div class="card card-gap">
+        <h3>Money Overview</h3>
+        <p class="metric" id="bankTotalMoney">BDT 0</p>
+        <p class="bank-note">This shows the total visible money from connected bank and wallet accounts.</p>
+      </div>
+      <div class="stack-grid">
+        <div class="card">
+          <h3>Partner Banks</h3>
+          <ul class="indented-list" id="rwandaBankList">
+            <li>Loading Rwanda bank directory...</li>
+          </ul>
+          <div class="quick-actions">
+            <button type="button" onclick="syncRwandaBankDirectory(true)">Refresh Rwanda Bank Directory</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Bank API Connection</h3>
+          <p class="bank-note">Connect to your secure Rwanda banking aggregation API or licensed gateway.</p>
+          <div class="form-group">
+            <label for="bankApiBaseUrl">Bank API Base URL</label>
+            <input type="url" id="bankApiBaseUrl" placeholder="https://your-rwanda-bank-gateway.example.com/api">
+          </div>
+          <div class="form-group">
+            <label for="bankApiToken">Bank API Token / Key</label>
+            <input type="password" id="bankApiToken" placeholder="Paste secure token">
+          </div>
+          <div class="form-group">
+            <label for="bankApiClientId">Client ID (optional)</label>
+            <input type="text" id="bankApiClientId" placeholder="e.g., agrihub-bank-client">
+          </div>
+          <div class="quick-actions">
+            <button type="button" onclick="saveBankServiceConfig()">Save Bank Connection</button>
+            <button type="button" onclick="verifyBankServiceConnection()">Test Bank Connection</button>
+          </div>
+          <p id="bankServiceStatus" class="assistant-status">Bank API not configured. Local mode is active.</p>
+        </div>
+        <div class="card">
+          <h3>Connect Bank Account</h3>
+          <p class="bank-note">Enter your details to start secure bank authorization. PIN is used for verification and is not stored in this app.</p>
+          <form onsubmit="connectBank(event)">
+            <div class="form-group">
+              <label for="bankProvider">Bank or Mobile Money Provider</label>
+              <select id="bankProvider" required>
+                <option value="">Select Rwanda bank</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="bankMobile">Mobile Number</label>
+              <input type="tel" id="bankMobile" placeholder="e.g., +2507XXXXXXXX" required>
+            </div>
+            <div class="form-group">
+              <label for="bankAccountName">Account Holder Name</label>
+              <input type="text" id="bankAccountName" required>
+            </div>
+            <div class="form-group">
+              <label for="bankAccountNumber">Account Number / Wallet ID</label>
+              <input type="text" id="bankAccountNumber" required>
+            </div>
+            <div class="form-group">
+              <label for="bankCurrentBalance">Current Balance (BDT)</label>
+              <input type="number" id="bankCurrentBalance" min="0" step="0.01" required>
+            </div>
+            <div class="form-group">
+              <label for="bankPin">Mobile Money PIN</label>
+              <input type="password" id="bankPin" inputmode="numeric" maxlength="6" placeholder="4 to 6 digits" required>
+            </div>
+            <button type="submit">Connect Bank</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Connected Banks</h3>
+        <table id="connectedBanksTable">
+          <thead>
+            <tr>
+              <th>Provider</th>
+              <th>Mobile</th>
+              <th>Account Holder</th>
+              <th>Account</th>
+              <th>Balance (BDT)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="6">No bank connected yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Banking Services</h3>
+        <ul class="indented-list">
+          <li>Crop Loan Applications</li>
+          <li>Equipment Financing</li>
+          <li>Savings and Fixed Deposits</li>
+          <li>Mobile Banking Support</li>
+        </ul>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Apply for Bank Loan</h3>
+        <form onsubmit="submitBankLoanRequest(event)">
+          <div class="form-group">
+            <label for="bankLoanProvider">Preferred Bank</label>
+            <select id="bankLoanProvider" required>
+              <option value="">Select Rwanda bank</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="bankLoanAmount">Loan Amount (BDT)</label>
+            <input type="number" id="bankLoanAmount" min="1000" step="100" required>
+          </div>
+          <div class="form-group">
+            <label for="bankLoanPurpose">Purpose</label>
+            <select id="bankLoanPurpose" required>
+              <option>Crop Production</option>
+              <option>Livestock and Feed</option>
+              <option>Irrigation Expansion</option>
+              <option>Farm Machinery</option>
+              <option>Working Capital</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="bankLoanTerm">Repayment Term</label>
+            <select id="bankLoanTerm" required>
+              <option>6 months</option>
+              <option>12 months</option>
+              <option>18 months</option>
+              <option>24 months</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="bankLoanCollateral">Collateral (optional)</label>
+            <input type="text" id="bankLoanCollateral" placeholder="e.g., harvest contract, livestock, equipment">
+          </div>
+          <button type="submit">Submit Bank Loan Application</button>
+        </form>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Loan Application Tracker</h3>
+        <table id="loanApplicationTable">
+          <thead>
+            <tr>
+              <th>Source</th>
+              <th>Provider</th>
+              <th>Amount (BDT)</th>
+              <th>Purpose</th>
+              <th>Term</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="6">No loan applications yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card card-gap">
+        <h3>Security Notice</h3>
+        <ul class="indented-list">
+          <li>This app does not store your PIN after submission.</li>
+          <li>Final bank linking is completed through your bank authorization flow.</li>
+          <li>Use only trusted bank channels for final verification.</li>
+        </ul>
+        </div>
+    </section>
+
+    <section id="assistant" class="section">
+      <h2>Online AI Assistant</h2>
+      <div class="card">
+        <h3>Connection and Access</h3>
+        <p>This assistant works when your device is online. It can auto-fetch live internet context for smarter answers when web mode is enabled.</p>
+        <div class="form-group">
+          <label for="assistantProvider">AI Provider</label>
+          <select id="assistantProvider">
+            <option value="openai">OpenAI</option>
+            <option value="gemini">Google Gemini</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="assistantApiKey">API Key</label>
+          <input type="password" id="assistantApiKey" placeholder="Paste your API key" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="assistantModel">Model</label>
+          <select id="assistantModel">
+            <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+            <option value="gpt-4.1">gpt-4.1</option>
+            <option value="gpt-5">gpt-5</option>
+            <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+            <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label><input type="checkbox" id="assistantUseWeb" checked> Use online links and automatic internet research</label>
+        </div>
+        <div class="form-group">
+          <label for="assistantSmartness">Smartness Level</label>
+          <select id="assistantSmartness">
+            <option value="fast">Fast</option>
+            <option value="balanced" selected>Balanced</option>
+            <option value="deep">Deep Research</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="assistantLinks">Web Links (one per line, optional)</label>
+          <textarea id="assistantLinks" rows="3" placeholder="https://example.com/article"></textarea>
+        </div>
+        <div class="assistant-actions">
+          <button id="verifyAssistantKeyBtn" type="button">Verify API Key</button>
+        </div>
+        <p id="assistantStatus" class="assistant-status">Assistant is idle.</p>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Chat</h3>
+        <div id="assistantMessages" class="assistant-messages" aria-live="polite">
+          <div class="assistant-msg assistant-msg-ai">Assistant: Ask me anything about farming, crops, weather planning, or farm finances.</div>
+        </div>
+        <form id="assistantForm" class="assistant-form">
+          <div class="form-group">
+            <label for="assistantInput">Message</label>
+            <textarea id="assistantInput" rows="3" placeholder="Type your question..." required></textarea>
+          </div>
+          <button type="submit">Send Message</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="about" class="section">
+      <h2>About Us</h2>
+      <div class="card card-gap">
+        <h3>AgriHub Pro</h3>
+        <p>AgriHub Pro is a digital agriculture platform helping farmers manage crops, markets, weather updates, finance, and online services in one place.</p>
+      </div>
+      <div class="card card-gap">
+        <h3>Contact Information</h3>
+        <ul class="indented-list">
+          <li>Email: mfurayabeza@atomicmail.io</li>
+          <li>Phone: +250788968499</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="rra" class="section">
+      <h2>RRA Product Registration</h2>
+      <div class="success" id="rraSuccess">RRA registration submitted. If API is unavailable, it is queued locally.</div>
+
+      <div class="stack-grid">
+        <div class="card">
+          <h3>Register Product</h3>
+          <p class="bank-note">Farmers can register products for tax and compliance records.</p>
+          <form onsubmit="submitRraProductRegistration(event)">
+            <div class="form-group">
+              <label for="rraFarmerName">Farmer / Business Name</label>
+              <input type="text" id="rraFarmerName" required>
+            </div>
+            <div class="form-group">
+              <label for="rraTin">TIN Number</label>
+              <input type="text" id="rraTin" placeholder="e.g., 123456789" required>
+            </div>
+            <div class="form-group">
+              <label for="rraProductName">Product Name</label>
+              <input type="text" id="rraProductName" placeholder="e.g., Maize Grain" required>
+            </div>
+            <div class="form-group">
+              <label for="rraCategory">Category</label>
+              <select id="rraCategory" required>
+                <option>Crop</option>
+                <option>Livestock</option>
+                <option>Processed Food</option>
+                <option>Fertilizer and Inputs</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="rraQuantity">Quantity</label>
+              <input type="number" id="rraQuantity" min="1" required>
+            </div>
+            <div class="form-group">
+              <label for="rraUnit">Unit</label>
+              <select id="rraUnit" required>
+                <option>kg</option>
+                <option>tons</option>
+                <option>liters</option>
+                <option>bags</option>
+                <option>units</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="rraEstimatedValue">Estimated Value (RWF)</label>
+              <input type="number" id="rraEstimatedValue" min="0" step="1" required>
+            </div>
+            <button type="submit">Submit to RRA</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>RRA Service Connection</h3>
+          <p class="bank-note">Connect through your approved RRA API gateway or secure backend proxy.</p>
+          <div class="form-group">
+            <label for="rraApiBaseUrl">API Base URL</label>
+            <input type="url" id="rraApiBaseUrl" placeholder="https://your-rra-gateway.example.com/api">
+          </div>
+          <div class="form-group">
+            <label for="rraApiKey">API Key or Bearer Token</label>
+            <input type="password" id="rraApiKey" placeholder="Paste token">
+          </div>
+          <div class="form-group">
+            <label for="rraClientId">Client ID (optional)</label>
+            <input type="text" id="rraClientId" placeholder="e.g., agrihub-pro-client">
+          </div>
+          <div class="quick-actions">
+            <button type="button" onclick="saveRraServiceConfig()">Save RRA Connection</button>
+            <button type="button" onclick="verifyRraServiceConnection()">Test Connection</button>
+            <button type="button" onclick="syncRraRegistrationsFromService()">Sync Registrations</button>
+          </div>
+          <p id="rraServiceStatus" class="assistant-status">RRA service not configured. Local queue mode is active.</p>
+          <h3>RRA Notes</h3>
+          <ul class="indented-list">
+            <li>Use valid TIN and business details.</li>
+            <li>Keep product quantities and values accurate.</li>
+            <li>Update records if product details change.</li>
+            <li>Retain supporting invoices and delivery notes.</li>
+            <li>Do not expose production API keys in public deployments.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Registered Products</h3>
+        <table id="rraProductTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Farmer</th>
+              <th>TIN</th>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Qty</th>
+              <th>Value (RWF)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="8">No RRA product registrations yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="mtn" class="section">
+      <h2>MTN Services Online</h2>
+      <div class="success" id="mtnSuccess">MTN service request submitted.</div>
+      <div class="card">
+        <p class="bank-note">Use MTN online services directly from the app for mobile money and telecom operations.</p>
+        <p id="mtnStatus" class="assistant-status">Checking MTN service availability...</p>
+        <div class="form-group">
+          <label for="mtnApiBaseUrl">MTN API Base URL</label>
+          <input type="url" id="mtnApiBaseUrl" placeholder="https://sandbox.momodeveloper.mtn.com">
+        </div>
+        <div class="form-group">
+          <label for="mtnApiToken">MTN Access Token / API Key</label>
+          <input type="password" id="mtnApiToken" placeholder="Paste secure token">
+        </div>
+        <div class="form-group">
+          <label for="mtnApiClientId">Client ID (optional)</label>
+          <input type="text" id="mtnApiClientId" placeholder="e.g., agrihub-mtn-client">
+        </div>
+        <div class="form-group">
+          <label for="mtnSubscriptionKey">Subscription Key (Ocp-Apim-Subscription-Key)</label>
+          <input type="password" id="mtnSubscriptionKey" placeholder="MTN MoMo primary/subscription key">
+        </div>
+        <div class="form-group">
+          <label for="mtnTargetEnvironment">Target Environment</label>
+          <input type="text" id="mtnTargetEnvironment" placeholder="mtnrwanda">
+        </div>
+        <div class="quick-actions">
+          <button type="button" onclick="saveMtnServiceConfig()">Save MTN Connection</button>
+          <button type="button" onclick="verifyMtnServiceConnection()">Test MTN Connection</button>
+        </div>
+        <form onsubmit="submitMtnService(event)">
+          <div class="form-group">
+            <label for="mtnServiceType">Service Type</label>
+            <select id="mtnServiceType" required>
+              <optgroup label="Account">
+                <option value="balance">Check MoMo Balance</option>
+                <option value="statement">Request Mini Statement</option>
+                <option value="pinchange">Change MoMo PIN</option>
+                <option value="accountStatus">Check Account Status</option>
+              </optgroup>
+              <optgroup label="Airtime and Bundles">
+                <option value="airtime">Buy Airtime</option>
+                <option value="data">Buy Data Bundle</option>
+                <option value="voiceBundle">Buy Voice Bundle</option>
+                <option value="smsBundle">Buy SMS Bundle</option>
+                <option value="comboBundle">Buy Combo Bundle</option>
+              </optgroup>
+              <optgroup label="Money Transfer">
+                <option value="transfer">Send Money</option>
+                <option value="bankTransfer">Transfer to Bank</option>
+                <option value="internationalTransfer">International Transfer</option>
+                <option value="cashout">Cash Out Request</option>
+                <option value="walletToWallet">Wallet to Wallet Transfer</option>
+              </optgroup>
+              <optgroup label="Payments">
+                <option value="bill">Pay Utility Bill</option>
+                <option value="merchantPay">Merchant Payment</option>
+                <option value="schoolFees">Pay School Fees</option>
+                <option value="taxPayment">Tax Payment</option>
+                <option value="tvSubscription">TV Subscription Payment</option>
+              </optgroup>
+              <optgroup label="Loans and Savings">
+                <option value="loanRequest">Request MoMo Loan</option>
+                <option value="loanRepayment">Repay MoMo Loan</option>
+                <option value="savingsDeposit">Deposit to Savings</option>
+                <option value="savingsWithdraw">Withdraw from Savings</option>
+              </optgroup>
+              <optgroup label="Support">
+                <option value="simSwap">SIM Swap Request</option>
+                <option value="dispute">Raise Transaction Dispute</option>
+                <option value="agentLocator">Find Nearby Agent</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="mtnNumber">MTN Number</label>
+            <input type="tel" id="mtnNumber" placeholder="e.g., +2507XXXXXXXX" required>
+          </div>
+          <div class="form-group">
+            <label for="mtnAmount">Amount (optional for balance check)</label>
+            <input type="number" id="mtnAmount" min="0" step="0.01" placeholder="Enter amount">
+          </div>
+          <div class="form-group">
+            <label for="mtnReference">Reference/Recipient</label>
+            <input type="text" id="mtnReference" placeholder="Bill number or recipient number">
+          </div>
+          <button type="submit">Run MTN Service</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="dns" class="section">
+      <h2>DNS Server</h2>
+      <div class="success" id="dnsSuccess">DNS settings saved.</div>
+      <div class="stack-grid">
+        <div class="card">
+          <h3>Configure DNS</h3>
+          <form onsubmit="configureDns(event)">
+            <div class="form-group">
+              <label for="dnsMode">Mode</label>
+              <select id="dnsMode" required>
+                <option value="auto">Automatic</option>
+                <option value="manual">Manual</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="dnsProvider">Provider</label>
+              <select id="dnsProvider" required>
+                <option>Cloudflare</option>
+                <option>Google Public DNS</option>
+                <option>Quad9</option>
+                <option>OpenDNS</option>
+                <option>ISP Default</option>
+                <option>Custom</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="dnsPrimary">Primary DNS</label>
+              <input type="text" id="dnsPrimary" placeholder="e.g., 1.1.1.1" required>
+            </div>
+            <div class="form-group">
+              <label for="dnsSecondary">Secondary DNS</label>
+              <input type="text" id="dnsSecondary" placeholder="e.g., 1.0.0.1">
+            </div>
+            <div class="form-group">
+              <label for="dnsTestDomain">Test Domain</label>
+              <input type="text" id="dnsTestDomain" placeholder="example.com">
+            </div>
+            <button type="submit">Save DNS Settings</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>DNS Status</h3>
+          <p id="dnsStatus" class="assistant-status">No DNS configuration submitted yet.</p>
+          <ul class="indented-list">
+            <li>Use trusted DNS providers.</li>
+            <li>Manual DNS can improve reliability in low-signal areas.</li>
+            <li>Test domain resolution after saving configuration.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="feedback" class="section">
+      <h2>Feedback</h2>
+      <div class="success" id="feedbackSuccess">Feedback submitted successfully.</div>
+      <div class="stack-grid">
+        <div class="card">
+          <h3>Feedback Information</h3>
+          <ul class="indented-list">
+            <li>Support Email: mfurayabeza@atomicmail.io</li>
+            <li>Helpline: +250 788968499</li>
+            <li>Expected response time: 24 to 48 hours</li>
+            <li>Critical incident response: within 4 hours</li>
+            <li>Preferred report details: issue, location, screenshot, timestamp</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Submit Feedback</h3>
+          <form onsubmit="submitFeedback(event)">
+            <div class="form-group">
+              <label for="feedbackCategory">Category</label>
+              <select id="feedbackCategory" required>
+                <option>Bug Report</option>
+                <option>Feature Request</option>
+                <option>Performance</option>
+                <option>UI/UX</option>
+                <option>Banking and Payments</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="feedbackRating">Rating</label>
+              <select id="feedbackRating" required>
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Good</option>
+                <option value="3">3 - Average</option>
+                <option value="2">2 - Poor</option>
+                <option value="1">1 - Very Poor</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="feedbackMessage">Message</label>
+              <textarea id="feedbackMessage" rows="4" placeholder="Describe your feedback..." required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="feedbackContact">Contact (optional)</label>
+              <input type="text" id="feedbackContact" placeholder="Email or phone">
+            </div>
+            <button type="submit">Send Feedback</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Recent Feedback</h3>
+        <ul id="feedbackInfoList" class="indented-list">
+          <li>No feedback submitted yet.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="settings" class="section">
+      <h2>Settings</h2>
+      <div class="success" id="settingsSuccess">Settings saved successfully.</div>
+      <div class="stack-grid">
+        <div class="card">
+          <h3>Profile Settings</h3>
+          <div class="form-group">
+            <label for="profileName">Farm/Owner Name</label>
+            <input type="text" id="profileName" placeholder="Enter name">
+          </div>
+          <div class="form-group">
+            <label for="profileLocation">Location</label>
+            <input type="text" id="profileLocation" placeholder="Enter location">
+          </div>
+          <button type="button" onclick="saveSettings('settingsSuccess')">Save Profile</button>
+        </div>
+        <div class="card">
+          <h3>Preferences</h3>
+          <div class="form-group">
+            <label for="language">Language</label>
+            <select id="language">
+              <optgroup label="Global">
+                <option value="en">English</option>
+                <option value="es">Spanish</option>
+                <option value="fr">French</option>
+                <option value="pt">Portuguese</option>
+                <option value="ru">Russian</option>
+                <option value="ar">Arabic</option>
+                <option value="zh-CN">Chinese (Mandarin)</option>
+                <option value="ja">Japanese</option>
+                <option value="ko">Korean</option>
+                <option value="lt">latin</option>
+                <option value="de">German</option>
+                <option value="it">Italian</option>
+                <option value="nl">Dutch</option>
+                <option value="tr">Turkish</option>
+                <option value="el">Greek</option>
+                <option value="pl">Polish</option>
+                <option value="ro">Romanian</option>
+                <option value="uk">Ukrainian</option>
+              </optgroup>
+              <optgroup label="South Asia">
+                <option value="bn">Bangla</option>
+                <option value="hi">Hindi</option>
+                <option value="ur">Urdu</option>
+                <option value="pa">Punjabi</option>
+                <option value="ta">Tamil</option>
+                <option value="te">Telugu</option>
+                <option value="mr">Marathi</option>
+                <option value="gu">Gujarati</option>
+                <option value="kn">Kannada</option>
+                <option value="ml">Malayalam</option>
+                <option value="ne">Nepali</option>
+                <option value="si">Sinhala</option>
+              </optgroup>
+              <optgroup label="Southeast Asia">
+                <option value="id">Indonesian</option>
+                <option value="ms">Malay</option>
+                <option value="th">Thai</option>
+                <option value="vi">Vietnamese</option>
+                <option value="my">Burmese</option>
+                <option value="km">Khmer</option>
+                <option value="lo">Lao</option>
+                <option value="tl">Filipino (Tagalog)</option>
+              </optgroup>
+              <optgroup label="Africa">
+                <option value="sw">Swahili</option>
+                <option value="lg">Ugandan language</option>
+                <option value="am">Amharic</option>
+                <option value="ha">Hausa</option>
+                <option value="yo">Yoruba</option>
+                <option value="ig">Igbo</option>
+                <option value="zu">Zulu</option>
+                <option value="af">Afrikaans</option>
+                <option value="ug">uganda</option>
+              </optgroup>
+              <optgroup label="Local and Indigenous">
+                <option value="or">Odia</option>
+                <option value="as">Assamese</option>
+                <option value="mai">Maithili</option>
+                <option value="sat">Santali</option>
+                <option value="rw">Kinyarwanda</option>
+              </optgroup>
+            </select>
+            <p id="translationStatus" class="translation-status"></p>
+          </div>
+          <div class="form-group">
+            <label for="units">Measurement Units</label>
+            <select id="units">
+              <optgroup label="Systems">
+                <option>Metric (SI)</option>
+                <option>Imperial (UK)</option>
+                <option>US Customary</option>
+              </optgroup>
+              <optgroup label="Area">
+                <option>Hectare (ha)</option>
+                <option>Square meter (m2)</option>
+                <option>Acre (ac)</option>
+                <option>Square foot (ft2)</option>
+                <option>Bigha</option>
+                <option>Katha</option>
+              </optgroup>
+              <optgroup label="Length">
+                <option>Millimeter (mm)</option>
+                <option>Centimeter (cm)</option>
+                <option>Meter (m)</option>
+                <option>Kilometer (km)</option>
+                <option>Inch (in)</option>
+                <option>Foot (ft)</option>
+                <option>Yard (yd)</option>
+                <option>Mile (mi)</option>
+              </optgroup>
+              <optgroup label="Weight/Mass">
+                <option>Gram (g)</option>
+                <option>Kilogram (kg)</option>
+                <option>Metric ton (t)</option>
+                <option>Pound (lb)</option>
+                <option>Ounce (oz)</option>
+                <option>Ton (short ton)</option>
+                <option>Maund</option>
+                <option>Quintal</option>
+              </optgroup>
+              <optgroup label="Volume">
+                <option>Milliliter (mL)</option>
+                <option>Liter (L)</option>
+                <option>Cubic meter (m3)</option>
+                <option>Gallon (US)</option>
+                <option>Gallon (UK)</option>
+                <option>Quart</option>
+                <option>Pint</option>
+              </optgroup>
+              <optgroup label="Yield and Rate">
+                <option>kg/ha</option>
+                <option>ton/ha</option>
+                <option>kg/ac</option>
+                <option>bushel/ac</option>
+                <option>L/ha</option>
+                <option>mm/day</option>
+              </optgroup>
+            </select>
+          </div>
+          <button type="button" onclick="saveSettings('settingsSuccess')">Save Preferences</button>
+        </div>
+        <div class="card">
+          <h3>Notification Settings</h3>
+          <div class="form-group">
+            <label><input type="checkbox" id="notifyWeather" checked> Weather alerts</label>
+          </div>
+          <div class="form-group">
+            <label><input type="checkbox" id="notifyMarket" checked> Market price updates</label>
+          </div>
+          <div class="form-group">
+            <label><input type="checkbox" id="notifyAdvisory" checked> Farming advisory notifications</label>
+          </div>
+          <div class="form-group">
+            <label><input type="checkbox" id="notifySms"> SMS notifications</label>
+          </div>
+          <button type="button" onclick="saveSettings('settingsSuccess')">Save Notifications</button>
+        </div>
+        <div class="card">
+          <h3>Security Settings</h3>
+          <div class="form-group">
+            <label for="securityPin">App PIN</label>
+            <input type="password" id="securityPin" placeholder="Set 4-6 digit app PIN" maxlength="6">
+          </div>
+          <div class="form-group">
+            <label for="sessionTimeout">Session Timeout</label>
+            <select id="sessionTimeout">
+              <option>10 minutes</option>
+              <option>20 minutes</option>
+              <option selected>30 minutes</option>
+              <option>1 hour</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label><input type="checkbox" id="securityBiometric"> Enable biometric login</label>
+          </div>
+          <button type="button" onclick="saveSettings('settingsSuccess')">Save Security</button>
+        </div>
+        <div class="card">
+          <h3>Display and Accessibility</h3>
+          <div class="form-group">
+            <label for="fontScale">Font Size</label>
+            <select id="fontScale">
+              <option>Small</option>
+              <option selected>Medium</option>
+              <option>Large</option>
+              <option>Extra Large</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="contrastMode">Contrast Mode</label>
+            <select id="contrastMode">
+              <option selected>Standard</option>
+              <option>High Contrast</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label><input type="checkbox" id="reduceMotion"> Reduce motion and animations</label>
+          </div>
+          <button type="button" onclick="saveSettings('settingsSuccess')">Save Display</button>
+        </div>
+        <div class="card">
+          <h3>Privacy and Data</h3>
+          <div class="form-group">
+            <label><input type="checkbox" id="shareUsageData"> Share anonymous usage analytics</label>
+          </div>
+          <div class="form-group">
+            <label><input type="checkbox" id="dataBackup" checked> Auto backup farm records</label>
+          </div>
+          <div class="form-group">
+            <label for="backupFrequency">Backup Frequency</label>
+            <select id="backupFrequency">
+              <option>Daily</option>
+              <option selected>Weekly</option>
+              <option>Monthly</option>
+            </select>
+          </div>
+          <button type="button" onclick="saveSettings('settingsSuccess')">Save Privacy</button>
+        </div>
+        <div class="card">
+          <h3>Region and Currency</h3>
+          <div class="form-group">
+            <label for="timezone">Timezone</label>
+            <select id="timezone">
+              <option selected>Africa/Kigali (GMT+2)</option>
+              <option>Africa/Nairobi (GMT+3)</option>
+              <option>Africa/Lagos (GMT+1)</option>
+              <option>UTC (GMT+0)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="currency">Currency</label>
+            <select id="currency">
+              <option selected>BDT</option>
+              <option>RWF</option>
+              <option>USD</option>
+              <option>EUR</option>
+              <option>BITCOIN</option>
+            </select>
+          </div>
+          <button type="button" onclick="saveSettings('settingsSuccess')">Save Region</button>
+        </div>
+      </div>
+
+    </section>
+
+    <section id="certificates" class="section">
+      <h2>Certificates</h2>
+      <div class="card card-gap">
+        <h3>Farm Certification Center</h3>
+        <p class="bank-note">Manage your compliance records and verify certificate status before selling to premium buyers and institutions.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Available Certificates</h3>
+          <ul class="indented-list">
+            <li>Good Agricultural Practices (GAP) Certificate</li>
+            <li>Organic Production Certificate</li>
+            <li>Seed Quality and Traceability Certificate</li>
+            <li>Pesticide Safety Compliance Certificate</li>
+            <li>Soil and Water Conservation Compliance</li>
+            <li>Post-Harvest Handling and Storage Certificate</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Why Certificates Matter</h3>
+          <ul class="indented-list">
+            <li>Improves trust with bulk buyers and export channels.</li>
+            <li>Supports better pricing for verified farm produce.</li>
+            <li>Reduces rejection risk due to quality compliance gaps.</li>
+            <li>Helps access credit and agricultural support programs.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="stack-grid">
+        <div class="card">
+          <h3>Application Checklist</h3>
+          <ul class="indented-list">
+            <li>Farmer ID and farm registration number</li>
+            <li>Farm map and acreage details</li>
+            <li>Input usage records (seeds, fertilizers, pesticides)</li>
+            <li>Harvest and storage logbook</li>
+            <li>Water source and sanitation evidence</li>
+            <li>Recent inspection photos and supervisor note</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Certificate Status Summary</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Certificate</th>
+                <th>Status</th>
+                <th>Issued</th>
+                <th>Expires</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Good Agricultural Practices (GAP)</td>
+                <td>Active</td>
+                <td>2025-09-12</td>
+                <td>2026-09-12</td>
+              </tr>
+              <tr>
+                <td>Pesticide Safety Compliance</td>
+                <td>Renewal Due</td>
+                <td>2025-03-01</td>
+                <td>2026-03-01</td>
+              </tr>
+              <tr>
+                <td>Post-Harvest Handling</td>
+                <td>In Review</td>
+                <td>Pending</td>
+                <td>Pending</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="stack-grid">
+        <div class="card">
+          <h3>Certificate Verification</h3>
+          <p class="bank-note">Verify certificate authenticity using the certificate ID.</p>
+          <div class="form-group">
+            <label for="certificateVerifyInput">Certificate ID</label>
+            <input type="text" id="certificateVerifyInput" placeholder="e.g., AGP-RW-2026-0001">
+          </div>
+          <button type="button" onclick="verifyCertificateById()">Verify Certificate</button>
+          <p id="certificateVerifyStatus" class="assistant-status">Enter a certificate ID to verify.</p>
+        </div>
+        <div class="card">
+          <h3>Recognized Issuers</h3>
+          <ul class="indented-list">
+            <li>Rwanda Standards Board (RSB)</li>
+            <li>National Agricultural Export Development Board (NAEB)</li>
+            <li>MINAGRI Extension and Inspection Unit</li>
+            <li>District Agriculture Inspection Office</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Digital Certificate Registry</h3>
+        <table id="certificateRegistryTable">
+          <thead>
+            <tr>
+              <th>Certificate ID</th>
+              <th>Holder</th>
+              <th>Certificate</th>
+              <th>Issuer</th>
+              <th>Status</th>
+              <th>Expires</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="6">Loading certificate registry...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card card-gap">
+        <h3>Next Actions</h3>
+        <div class="quick-actions">
+          <button type="button" onclick="showSection('feedback')">Request Certificate Support</button>
+          <button type="button" onclick="showSection('reports')">Generate Compliance Report</button>
+          <button type="button" onclick="showSection('notifications')">Check Certification Alerts</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
